@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secret Santa 🎄</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #c62828, #2e7d32);
+            color: white;
+            text-align: center;
+            padding: 40px;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: rgba(255,255,255,0.12);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(8px);
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        input {
+            width: 80%;
+            padding: 12px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 12px 25px;
+            font-size: 16px;
+            background: #ffd54f;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #ffca28;
+        }
+
+        .result {
+            margin-top: 25px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .target {
+            color: #ffd54f;
+            font-size: 32px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎄 Secret Santa 🎁</h1>
+    <p>Entre ton code secret pour découvrir ton destinataire.</p>
+
+    <input type="text" id="code" placeholder="Ton code">
+    <br>
+    <button onclick="reveler()">Découvrir</button>
+
+    <div id="result" class="result"></div>
+</div>
+
+<script>
+const tirage = {
+    "H8K2M9": "Chloé",      // Gonzague
+    "P4X7L3": "Baptiste",  // Julie
+    "T6N9Q2": "Suzie",     // Chloé
+    "R3V5J8": "Gaëtan",    // Baptiste
+    "W7C2F4": "Jeremy",    // Gaëtan
+    "M9D4K1": "Julie",     // Suzie
+    "Z5P8T6": "Gonzague"   // Jeremy
+};
+
+function reveler() {
+    const code = document.getElementById('code').value.trim().toUpperCase();
+    const result = document.getElementById('result');
+
+    if (tirage[code]) {
+        result.innerHTML = `
+            🎁 Tu dois offrir un cadeau à :<br>
+            <span class="target">${tirage[code]}</span>
+        `;
+    } else {
+        result.innerHTML = "❌ Code invalide";
+    }
+}
+</script>
+
+</body>
+</html>
