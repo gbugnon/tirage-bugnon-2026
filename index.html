@@ -78,29 +78,67 @@
 </div>
 
 <script>
-const tirage = {
-    "H8K2M9": "Chloé",      // Gonzague
-    "P4X7L3": "Baptiste",  // Julie
-    "T6N9Q2": "Suzie",     // Chloé
-    "R3V5J8": "Gaëtan",    // Baptiste
-    "W7C2F4": "Jeremy",    // Gaëtan
-    "M9D4K1": "Julie",     // Suzie
-    "Z5P8T6": "Gonzague"   // Jeremy
-};
+// Chaque nom est chiffré avec le code de la personne : rien n'est lisible sans le bon code.
+const SALT = "uU5yx4HXnTNmu8Cd2j/9ww==";
+const ITERATIONS = 200000;
+const TIRAGE = [
+    {
+        "iv": "FslSM9qqtdfmk3kC",
+        "ct": "1fUWAW2tRxf1xTW7id7MLna76TEc"
+    },
+    {
+        "iv": "/8BXho6z+2Ngk2ye",
+        "ct": "TWOvzkJV6ljyr3AsM8bzWocjNFoRGXM="
+    },
+    {
+        "iv": "unabwlQvPIKyywvb",
+        "ct": "817njT6q74B3Yn2ROXrLtRbFFu3vsEK/"
+    },
+    {
+        "iv": "kTE/O0q0xpIezpNA",
+        "ct": "vK87BXjCyY/uyc36faHaHtXKIDF5rfAv"
+    },
+    {
+        "iv": "JNsnID42AoZLNHDX",
+        "ct": "1JaQros9jlwO5UBSLnBtUNpMCm4HCg=="
+    },
+    {
+        "iv": "6L7kbY0tfjTFD43N",
+        "ct": "jH3wknLbrI/QkIrpS4cV/dJ0DSh1Dg=="
+    },
+    {
+        "iv": "7VxqDXVPh61B4jAM",
+        "ct": "Gl5DUwSj56FIwKJyXyRHncYcTvBs"
+    }
+];
 
-function reveler() {
+const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function reveler() {
     const code = document.getElementById('code').value.trim().toUpperCase();
     const result = document.getElementById('result');
+    result.textContent = "⏳ ...";
 
-    if (tirage[code]) {
-        result.innerHTML = `
-            🎁 Tu dois offrir un cadeau à :<br>
-            <span class="target">${tirage[code]}</span>
-        `;
-    } else {
-        result.innerHTML = "❌ Code invalide";
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: fromB64(SALT), iterations: ITERATIONS, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+
+    for (const { iv, ct } of TIRAGE) {
+        try {
+            const nom = new TextDecoder().decode(
+                await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(iv) }, key, fromB64(ct)));
+            result.innerHTML = '🎁 Tu dois offrir un cadeau à :<br><span class="target"></span>';
+            result.querySelector('.target').textContent = nom;
+            return;
+        } catch (e) { /* pas le bon code pour cette entrée */ }
     }
+    result.textContent = "❌ Code invalide";
 }
+
+document.getElementById('code').addEventListener('keydown', e => {
+    if (e.key === 'Enter') reveler();
+});
 </script>
 
 </body>
